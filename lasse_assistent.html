@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Lasse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+
+:root{
+  --bg:#F5F3EE;
+  --ink:#1C1B18;
+  --ink2:#6B6860;
+  --ink3:#AAA79F;
+  --surface:#FFFFFF;
+  --surface2:#EDEBE5;
+  --border:#E2DFD8;
+  --border2:#CCCAB8; /* darker for hover */
+  --green:#0A7A55;
+  --green-bg:#E8F5EF;
+  --blue:#1A56C4;
+  --blue-bg:#E8EFFE;
+  --amber:#B45309;
+  --amber-bg:#FEF3E2;
+  --red:#C0392B;
+  --red-bg:#FEF0EE;
+  --slate:#64748B;
+  --slate-bg:#F0F2F5;
+  --r:16px;
+  --r-sm:10px;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.04);
+}
+
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#131210;--ink:#F0EDE6;--ink2:#8C8880;--ink3:#504E48;
+    --surface:#1E1D1A;--surface2:#252420;--border:#2E2C27;--border2:#3D3B34;
+    --green:#34D399;--green-bg:#0A2E20;
+    --blue:#60A5FA;--blue-bg:#0D1F3C;
+    --amber:#FCD34D;--amber-bg:#2C1F08;
+    --red:#FC8181;--red-bg:#2C0E0E;
+    --slate:#94A3B8;--slate-bg:#1A1C20;
+  }
+}
+
+html,body{
+  min-height:100%;
+  background:var(--bg);
+  font-family:'DM Sans',system-ui,sans-serif;
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── LAYOUT ── */
+.shell{max-width:480px;margin:0 auto;padding:0 0 120px}
+
+/* ── HEADER ── */
+.header{padding:36px 24px 20px}
+.header-date{font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:10px}
+.header-greeting{font-family:'DM Serif Display',Georgia,serif;font-size:34px;line-height:1.15;color:var(--ink);margin-bottom:6px}
+.header-greeting em{font-style:italic;color:var(--ink2)}
+.deadline-strip{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;padding:7px 14px;border-radius:50px;margin-top:10px;animation:none}
+.ds-ok{background:var(--green-bg);color:var(--green)}
+.ds-warn{background:var(--amber-bg);color:var(--amber)}
+.ds-hot{background:var(--red-bg);color:var(--red)}
+.ds-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+.ds-hot .ds-dot{animation:blink 1.4s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ── NAV ── */
+.nav{
+  display:flex;
+  background:var(--surface);
+  border-top:1px solid var(--border);
+  position:fixed;bottom:0;left:0;right:0;
+  z-index:100;
+  max-width:480px;margin:0 auto;
+  padding-bottom:env(safe-area-inset-bottom,0);
+}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:11px 4px 10px;cursor:pointer;border:none;background:transparent;color:var(--ink3);font-size:10px;font-weight:500;font-family:'DM Sans',sans-serif;letter-spacing:.02em;transition:color .15s;border-top:2px solid transparent;margin-top:-1px}
+.nb.on{color:var(--ink);border-top-color:var(--ink)}
+.nb svg{width:22px;height:22px;stroke-width:1.6;transition:stroke-width .15s}
+.nb.on svg{stroke-width:2}
+
+/* ── VIEWS ── */
+.view{display:none;padding:0 24px}
+.view.on{display:block}
+.view > * + *{margin-top:10px}
+
+/* ── SECTION LABEL ── */
+.lbl{font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-top:28px!important;margin-bottom:2px}
+
+/* ── FOCUS NUMBER ── */
+.focus-num{font-family:'DM Serif Display',Georgia,serif;font-size:72px;line-height:1;color:var(--border);position:absolute;top:-8px;right:16px;pointer-events:none;user-select:none}
+
+/* ── CARDS ── */
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:18px 20px;
+  box-shadow:var(--shadow);
+  transition:border-color .15s,transform .12s;
+  cursor:pointer;
+  position:relative;
+  overflow:hidden;
+}
+.card:hover{border-color:var(--border2);transform:translateY(-1px)}
+.card:active{transform:scale(.98)}
+
+.card-tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:500;padding:4px 10px;border-radius:50px;margin-bottom:10px}
+.tag-green{background:var(--green-bg);color:var(--green)}
+.tag-blue{background:var(--blue-bg);color:var(--blue)}
+.tag-amber{background:var(--amber-bg);color:var(--amber)}
+.tag-red{background:var(--red-bg);color:var(--red)}
+.tag-slate{background:var(--slate-bg);color:var(--slate)}
+.tag-dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+
+.card-title{font-size:16px;font-weight:500;color:var(--ink);line-height:1.3;margin-bottom:4px}
+.card-sub{font-size:13px;color:var(--ink2);line-height:1.5}
+
+/* accent bar */
+.card-accent{position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:var(--r) 0 0 var(--r)}
+
+/* ── HERO CARD (today's #1) ── */
+.hero-card{
+  background:var(--ink);
+  border:none;
+  border-radius:var(--r);
+  padding:24px;
+  box-shadow:0 4px 24px rgba(0,0,0,.15);
+}
+.hero-card .card-tag{background:rgba(255,255,255,.12);color:rgba(255,255,255,.85)}
+.hero-card .card-title{font-size:20px;font-weight:500;color:#fff;margin-bottom:6px}
+.hero-card .card-sub{color:rgba(255,255,255,.6)}
+.hero-card:hover{transform:translateY(-2px)}
+
+/* ── STAT ROW ── */
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow)}
+.stat-label{font-size:11px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);margin-bottom:6px}
+.stat-value{font-family:'DM Serif Display',Georgia,serif;font-size:28px;color:var(--ink);letter-spacing:-0.5px}
+.stat-sub{font-size:12px;color:var(--ink2);margin-top:4px}
+
+/* ── PRIO CARDS ── */
+.prio-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:18px 20px 18px 24px;
+  box-shadow:var(--shadow);
+  border-left-width:3px;
+  position:relative;
+  transition:transform .12s,border-color .15s;
+  cursor:default;
+  overflow:hidden;
+}
+.prio-card:hover{transform:translateY(-1px)}
+.prio-n{font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:6px}
+.prio-t{font-size:17px;font-weight:500;color:var(--ink);margin-bottom:5px}
+.prio-w{font-size:13px;color:var(--ink2);line-height:1.6}
+
+/* ── WEEK GRID ── */
+.week-row{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.wd{border-radius:12px;border:1px solid var(--border);background:var(--surface);padding:10px 4px 8px;text-align:center;transition:all .15s}
+.wd-name{font-size:9px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);margin-bottom:5px}
+.wd-num{font-size:15px;font-weight:500;color:var(--ink)}
+.wd-dot{width:5px;height:5px;border-radius:50%;margin:5px auto 0;background:transparent}
+.wd.today{border-color:var(--ink);border-width:2px}
+.wd.train-future{background:var(--red-bg);border-color:#FCA5A5}
+.wd.train-future .wd-dot{background:var(--red)}
+.wd.train-done{background:var(--green-bg);border-color:#6EE7B7}
+.wd.train-done .wd-dot{background:var(--green)}
+
+/* ── FORM SECTION ── */
+.form-block{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.form-head{padding:18px 20px;border-bottom:1px solid var(--border);background:var(--surface2)}
+.form-head-title{font-size:16px;font-weight:500;color:var(--ink)}
+.form-head-sub{font-size:12px;color:var(--ink2);margin-top:3px}
+.form-body{padding:20px}
+
+.fl{margin-bottom:14px}
+.fl label{display:block;font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin-bottom:6px}
+.fl input,.fl select,.fl textarea{
+  width:100%;font-size:14px;padding:11px 14px;
+  border:1px solid var(--border);border-radius:var(--r-sm);
+  background:var(--bg);color:var(--ink);
+  font-family:'DM Sans',sans-serif;
+  transition:border-color .15s;
+  -webkit-appearance:none;
+}
+.fl input:focus,.fl select:focus{outline:none;border-color:var(--ink)}
+.fl-row{display:flex;gap:10px}
+.fl-row .fl{flex:1}
+
+/* opgave rows */
+.op-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.op-row:last-child{border:none;padding-bottom:0}
+.op-cb{width:18px;height:18px;accent-color:var(--green);cursor:pointer;flex-shrink:0}
+.op-name{flex:1;font-size:14px;color:var(--ink2);transition:color .15s}
+.op-name.active{color:var(--ink)}
+.op-input{width:62px;font-size:13px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif;text-align:right;transition:border-color .15s}
+.op-input:focus{outline:none;border-color:var(--ink)}
+.op-input:disabled{opacity:.4;cursor:not-allowed}
+.op-unit{font-size:12px;color:var(--ink3);width:22px;flex-shrink:0}
+
+.btn-primary{
+  width:100%;padding:14px;
+  font-size:15px;font-weight:500;
+  font-family:'DM Sans',sans-serif;
+  border:none;border-radius:var(--r-sm);
+  background:var(--ink);color:var(--bg);
+  cursor:pointer;transition:opacity .15s;
+  margin-top:6px;
+}
+.btn-primary:hover{opacity:.88}
+.btn-primary:disabled{opacity:.35;cursor:not-allowed}
+.btn-outline{
+  width:100%;padding:12px;
+  font-size:14px;font-weight:500;
+  font-family:'DM Sans',sans-serif;
+  border:1px solid var(--border2);border-radius:var(--r-sm);
+  background:transparent;color:var(--ink);
+  cursor:pointer;transition:background .15s;
+  margin-top:8px;
+}
+.btn-outline:hover{background:var(--surface2)}
+.form-msg{font-size:13px;color:var(--ink2);text-align:center;padding:8px 0;min-height:24px}
+
+/* ── LOG LIST ── */
+.log-list{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+.log-entry{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--border)}
+.log-entry:last-child{border:none}
+.log-icon{width:8px;height:8px;border-radius:50%;background:var(--blue);flex-shrink:0}
+.log-info{flex:1;min-width:0}
+.log-addr{font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.log-date{font-size:11px;color:var(--ink3);margin-top:2px}
+.log-right{text-align:right;flex-shrink:0}
+.log-km{font-size:15px;font-weight:500;color:var(--ink)}
+.log-kr{font-size:11px;color:var(--ink3)}
+.empty{text-align:center;padding:32px;font-size:14px;color:var(--ink3)}
+
+/* ── AI BOX ── */
+.ai-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.ai-output{padding:18px 20px;font-size:14px;color:var(--ink);line-height:1.7;background:var(--surface2);min-height:60px}
+.chips{display:flex;gap:7px;flex-wrap:wrap;padding:12px 16px 8px}
+.chip{font-size:12px;padding:6px 13px;border-radius:50px;border:1px solid var(--border2);background:transparent;color:var(--ink2);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.chip:hover{background:var(--surface2);color:var(--ink)}
+.ai-row{display:flex;gap:8px;padding:8px 12px 14px}
+.ai-inp{flex:1;font-size:14px;padding:10px 14px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif}
+.ai-inp:focus{outline:none;border-color:var(--ink)}
+.ai-btn{padding:10px 18px;font-size:14px;font-weight:500;border-radius:var(--r-sm);border:none;background:var(--ink);color:var(--bg);cursor:pointer;font-family:'DM Sans',sans-serif}
+
+/* ── GOAL BAR ── */
+.goal-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
+.goal-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.goal-name{font-size:15px;font-weight:500;color:var(--ink)}
+.goal-val{font-family:'DM Serif Display',Georgia,serif;font-size:22px;color:var(--ink)}
+.goal-bar-bg{height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.goal-bar-fill{height:100%;background:var(--red);border-radius:3px;transition:width .5s}
+.goal-meta{display:flex;justify-content:space-between;margin-top:7px}
+.goal-meta span{font-size:11px;color:var(--ink3)}
+
+/* ── DOTS ── */
+.dots{display:inline-flex;gap:4px;align-items:center}
+.dots span{width:5px;height:5px;border-radius:50%;background:var(--ink3);animation:d 1.2s infinite}
+.dots span:nth-child(2){animation-delay:.2s}
+.dots span:nth-child(3){animation-delay:.4s}
+@keyframes d{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+
+/* ── TASK CARDS (checkable) ── */
+.task-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:16px 18px;margin-bottom:8px;box-shadow:var(--shadow);
+  display:flex;align-items:center;gap:14px;
+  transition:opacity .25s,border-color .15s,transform .12s;
+  cursor:pointer;
+  user-select:none;
+}
+.task-card:hover{border-color:var(--border2);transform:translateY(-1px)}
+.task-card:active{transform:scale(.98)}
+.task-card.done{opacity:.42;background:var(--surface2);box-shadow:none}
+.task-card.done .task-title{text-decoration:line-through;color:var(--ink3)}
+.task-card.done .task-sub{color:var(--ink3)}
+.tc-check{
+  width:22px;height:22px;border-radius:50%;border:1.5px solid var(--border2);
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  transition:all .2s;background:transparent;
+}
+.task-card.done .tc-check{background:var(--green);border-color:var(--green)}
+.tc-check svg{opacity:0;transition:opacity .15s;stroke:white;width:12px;height:12px}
+.task-card.done .tc-check svg{opacity:1}
+.tc-body{flex:1;min-width:0}
+.task-title{font-size:15px;font-weight:500;color:var(--ink);margin-bottom:3px;transition:color .2s}
+.task-sub{font-size:13px;color:var(--ink2);line-height:1.4;transition:color .2s}
+.tc-tag{font-size:11px;font-weight:500;padding:3px 9px;border-radius:50px;flex-shrink:0}
+.done-count{font-size:12px;color:var(--ink3);text-align:center;padding:8px 0 4px;display:none}
+
+/* ── ENTRY ANIM ── */
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card,.prio-card,.stat-card,.form-block,.ai-wrap,.goal-card,.log-list,.week-row{animation:up .35s ease both}
+.card:nth-child(2){animation-delay:.04s}.card:nth-child(3){animation-delay:.08s}.card:nth-child(4){animation-delay:.12s}
+.prio-card:nth-child(2){animation-delay:.04s}.prio-card:nth-child(3){animation-delay:.08s}.prio-card:nth-child(4){animation-delay:.12s}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-date" id="hdate"></div>
+    <div class="header-greeting" id="hgreet"></div>
+    <div id="hstrip"></div>
+  </div>
+
+  <!-- VIEWS -->
+
+  <!-- I DAG -->
+  <div class="view on" id="v-dag">
+    <div class="lbl">Vigtigst nu</div>
+    <div class="hero-card card" onclick="switchTo('prio')" style="margin-bottom:8px">
+      <div class="card-tag"><span class="tag-dot"></span> Apical</div>
+      <div class="card-title">Svar Gijsbert — Easterwoods B.V.</div>
+      <div class="card-sub">Varmeste lead · Teknisk svar afventer · Holland</div>
+    </div>
+    <div class="lbl">Opgaver i dag</div>
+    <div id="task-list"></div>
+    <div class="done-count" id="done-count"></div>
+    <div id="dag-extra"></div>
+  </div>
+
+  <!-- ══ FOKUS ══ -->
+  <div class="view" id="v-prio">
+    <div class="lbl">Prioritering</div>
+
+    <div class="prio-card" style="border-left-color:var(--green)">
+      <div class="focus-num">1</div>
+      <div class="prio-n">Vigtigst</div>
+      <div class="prio-t">Svar Gijsbert, Easterwoods B.V.</div>
+      <div class="prio-w">Varmeste lead i pipeline. Tekniske spørgsmål hænger. Jo længere du venter, jo koldere bliver det.</div>
+    </div>
+
+    <div class="prio-card" style="border-left-color:var(--slate)">
+      <div class="focus-num">2</div>
+      <div class="prio-n">Fundament</div>
+      <div class="prio-t">Minimum 3 fugedage</div>
+      <div class="prio-w">Apical erstatter ikke indkomsten endnu. Hold fugen stabil — det er det du lever af nu.</div>
+    </div>
+
+    <div class="prio-card" style="border-left-color:var(--blue)">
+      <div class="focus-num">3</div>
+      <div class="prio-n">MatchHub</div>
+      <div class="prio-t">Nyt domænenavn</div>
+      <div class="prio-w">Blokerer ikke meget, men fylder i hovedet. 15 minutter. Gør det af.</div>
+    </div>
+
+    <div class="lbl">Spørg din assistent</div>
+    <div class="ai-wrap">
+      <div class="ai-output" id="ai-out">Hvad har du brug for hjælp til at beslutte i dag?</div>
+      <div class="chips">
+        <button class="chip" onclick="ask('Skal jeg tage 3 eller 4 fugedage denne uge?')">3 eller 4 fugedage?</button>
+        <button class="chip" onclick="ask('Hvad er det vigtigste jeg gør i aften?')">Vigtigst i aften</button>
+        <button class="chip" onclick="ask('Hvad er status på min Apical pipeline?')">Apical pipeline</button>
+        <button class="chip" onclick="ask('Giv mig et fokus for næste uge')">Næste uge</button>
+      </div>
+      <div class="ai-row">
+        <input class="ai-inp" id="ai-inp" placeholder="Stil et spørgsmål…" />
+        <button class="ai-btn" onclick="ask()">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ARBEJDSSEDDEL ══ -->
+  <div class="view" id="v-arb">
+
+    <div class="lbl">Arbejdsseddel</div>
+    <div class="form-block">
+      <div class="form-head">
+        <div class="form-head-title">ES Fuge</div>
+        <div class="form-head-sub">Tirsdag + torsdag inden 19:30 · <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="b8ddcbf8ddcbdecddfdd96dcd3">[email&#160;protected]</a></div>
+      </div>
+      <div class="form-body">
+        <div class="fl-row">
+          <div class="fl"><label>Dato</label><input type="date" id="a-dato"></div>
+          <div class="fl"><label>Navn</label><input value="Lasse Krause" id="a-navn"></div>
+        </div>
+        <div class="fl"><label>Adresse</label><input placeholder="Tvedvangen 291, Herlev" id="a-adresse"></div>
+
+        <div class="lbl" style="margin-top:4px!important">Opgaver</div>
+        <div id="op-list">
+          <div class="op-row"><input type="checkbox" class="op-cb" onchange="tog(this)"><span class="op-name">Fuger (kr. 30/m)</span><input class="op-input" type="number" placeholder="0" disabled><span class="op-unit">m</span></div>
+          <div class="op-row"><input type="checkbox" class="op-cb" onchange="tog(this)"><span class="op-name">Dilatationsfuge (kr. 30/m)</span><input class="op-input" type="number" placeholder="0" disabled><span class="op-unit">m</span></div>
+          <div class="op-row"><input type="checkbox" class="op-cb" onchange="tog(this)"><span class="op-name">HTH (kr. 15,50/m)</span><input class="op-input" type="number" placeholder="0" disabled><span class="op-unit">m</span></div>
+          <div class="op-row"><input type="checkbox" class="op-cb" onchange="tog(this)"><span class="op-name">Klinkefuge (kr. 18/m)</span><input class="op-input" type="number" placeholder="0" disabled><span class="op-unit">m</span></div>
+          <div class="op-row"><input type="checkbox" class="op-cb" onchange="tog(this)"><span class="op-name">Velfac (kr. 29/m)</span><input class="op-input" type="number" placeholder="0" disabled><span class="op-unit">m</span></div>
+          <div class="op-row"><input type="checkbox" class="op-cb" onchange="tog(this)"><span class="op-name">Skjultefuger (kr. 21/m)</span><input class="op-input" type="number" placeholder="0" disabled><span class="op-unit">m</span></div>
+          <div class="op-row"><input type="checkbox" class="op-cb" onchange="tog(this)"><span class="op-name">Isætning af bånd (kr. 19/m)</span><input class="op-input" type="number" placeholder="0" disabled><span class="op-unit">m</span></div>
+          <div class="op-row"><input type="checkbox" class="op-cb" onchange="tog(this)"><span class="op-name">Sand (kr. 4/m)</span><input class="op-input" type="number" placeholder="0" disabled><span class="op-unit">m</span></div>
+          <div class="op-row"><input type="checkbox" class="op-cb" onchange="tog(this)"><span class="op-name">Fugefilt (kr. 5/m)</span><input class="op-input" type="number" placeholder="0" disabled><span class="op-unit">m</span></div>
+          <div class="op-row"><input type="checkbox" class="op-cb" onchange="tog(this)"><span class="op-name">Andet</span><input class="op-input" type="number" placeholder="0" disabled><span class="op-unit">m</span></div>
+        </div>
+
+        <div class="lbl" style="margin-top:16px!important">Timer</div>
+        <div class="fl-row">
+          <div class="fl"><label>Antal timer</label><input type="number" id="a-timer" placeholder="0"></div>
+          <div class="fl"><label>Kommentar</label><input id="a-komm" placeholder="fx reparation"></div>
+        </div>
+
+        <div class="lbl" style="margin-top:4px!important">Forbrug</div>
+        <div>
+          <div class="op-row"><input type="checkbox" class="op-cb" onchange="tog(this)"><span class="op-name">MS poser (sort)</span><input class="op-input" type="number" placeholder="0" disabled><span class="op-unit">stk</span></div>
+          <div class="op-row"><input type="checkbox" class="op-cb" onchange="tog(this)"><span class="op-name">MS poser (hvid)</span><input class="op-input" type="number" placeholder="0" disabled><span class="op-unit">stk</span></div>
+          <div class="op-row"><input type="checkbox" class="op-cb" onchange="tog(this)"><span class="op-name">AT patroner</span><input class="op-input" type="number" placeholder="0" disabled><span class="op-unit">stk</span></div>
+          <div class="op-row"><input type="checkbox" class="op-cb" onchange="tog(this)"><span class="op-name">Silikone patroner</span><input class="op-input" type="number" placeholder="0" disabled><span class="op-unit">stk</span></div>
+          <div class="op-row"><input type="checkbox" class="op-cb" onchange="tog(this)"><span class="op-name">Bagstop</span><input class="op-input" type="number" placeholder="0" disabled><span class="op-unit">m</span></div>
+        </div>
+
+        <div class="fl-row" style="margin-top:16px">
+          <div class="fl"><label>Kommentarer</label><input id="a-note" placeholder="fx 2x skur døre"></div>
+          <div class="fl"><label>Kørsel km</label><input type="number" id="a-km" placeholder="0"></div>
+        </div>
+
+        <button class="btn-primary" id="arb-btn" onclick="gemArb()">Gem arbejdsseddel</button>
+        <div class="form-msg" id="arb-msg"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ KØRSEL ══ -->
+  <div class="view" id="v-kml">
+    <div class="lbl">Oversigt</div>
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="stat-label">Total 2026</div>
+        <div class="stat-value" id="k-tot">0</div>
+        <div class="stat-sub">km registreret</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Fradrag</div>
+        <div class="stat-value" id="k-fr">0</div>
+        <div class="stat-sub">kr · 3,81/km</div>
+      </div>
+    </div>
+
+    <div class="lbl">Log ny tur</div>
+    <div class="form-block">
+      <div class="form-body" style="padding:16px">
+        <div class="fl-row" style="margin-bottom:0">
+          <div class="fl"><label>Adresse / kunde</label><input id="k-addr" placeholder="Tvedvangen 291, Herlev"></div>
+          <div class="fl" style="max-width:90px"><label>Km</label><input type="number" id="k-km" placeholder="0"></div>
+        </div>
+        <button class="btn-primary" onclick="logKm()" style="margin-top:12px">Log kørsel</button>
+      </div>
+    </div>
+
+    <div class="lbl">Kørselslog</div>
+    <div id="k-log-wrap"></div>
+    <button class="btn-outline" onclick="exportCsv()">Eksporter til CSV (SKAT)</button>
+  </div>
+
+  <!-- ══ TRÆNING ══ -->
+  <div class="view" id="v-tren">
+    <div class="lbl">Denne uge</div>
+    <div class="week-row" id="wgrid"></div>
+
+    <div class="lbl">I dag</div>
+    <div id="today-train"></div>
+
+    <div class="lbl">Ugentligt program</div>
+    <div class="card" style="cursor:default">
+      <div class="card-accent" style="background:var(--red)"></div>
+      <div style="padding-left:6px">
+        <div class="card-tag tag-red"><span class="tag-dot"></span> OCR</div>
+        <div class="card-title">Tirsdag + torsdag kl. 19:30</div>
+        <div class="card-sub">Send arbejdsseddel inden du tager af sted</div>
+      </div>
+    </div>
+    <div class="card" style="cursor:default">
+      <div class="card-accent" style="background:var(--red)"></div>
+      <div style="padding-left:6px">
+        <div class="card-tag tag-red"><span class="tag-dot"></span> Løb</div>
+        <div class="card-title">Løb 5–10 km</div>
+        <div class="card-sub">Udholdenhed · fedtforbrænding</div>
+      </div>
+    </div>
+    <div class="card" style="cursor:default">
+      <div class="card-accent" style="background:var(--red)"></div>
+      <div style="padding-left:6px">
+        <div class="card-tag tag-red"><span class="tag-dot"></span> Fredag</div>
+        <div class="card-title">Svømning + kropsvægt</div>
+        <div class="card-sub">Full body · aktiv restitution</div>
+      </div>
+    </div>
+    <div class="card" style="cursor:default">
+      <div class="card-accent" style="background:var(--red)"></div>
+      <div style="padding-left:6px">
+        <div class="card-tag tag-red"><span class="tag-dot"></span> Styrke</div>
+        <div class="card-title">Hjemmetræning</div>
+        <div class="card-sub">Pull-ups · Dips · Stang · Mavehjul</div>
+      </div>
+    </div>
+
+    <div class="lbl">Mål</div>
+    <div class="goal-card">
+      <div class="goal-top">
+        <span class="goal-name">Muskelmasse</span>
+        <span class="goal-val">+7–10 kg</span>
+      </div>
+      <div class="goal-bar-bg"><div class="goal-bar-fill" style="width:4%"></div></div>
+      <div class="goal-meta"><span>Start: 62 kg · ~13% fedt</span><span>Sixpack tilbage · 6 mdr</span></div>
+    </div>
+  </div>
+
+  <!-- KALENDER VIEW -->
+  <div class="view" id="v-kal">
+    <div id="cal-auth-box" style="text-align:center;padding:32px 16px">
+      <div style="font-size:40px;margin-bottom:16px">📅</div>
+      <div style="font-size:17px;font-weight:500;color:var(--ink);margin-bottom:8px">Forbind Google Kalender</div>
+      <div style="font-size:14px;color:var(--ink2);margin-bottom:24px;line-height:1.6">Log ind med Google for at se dine kommende begivenheder direkte her. Apple Kalender skal synkroniseres med Google — se vejledning i appen.</div>
+      <button onclick="calSignIn()" style="padding:13px 28px;font-size:15px;font-weight:500;border:none;border-radius:var(--r-sm);background:var(--ink);color:var(--bg);cursor:pointer;font-family:'DM Sans',sans-serif">Log ind med Google</button>
+      <div style="margin-top:20px;background:var(--surface2);border-radius:var(--r);padding:16px;text-align:left">
+        <div style="font-size:12px;font-weight:500;color:var(--ink3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px">Sådan synkroniserer du Apple Kalender</div>
+        <div style="font-size:13px;color:var(--ink2);line-height:1.8">
+          1. iPhone → Indstillinger → Kalender → Konti<br>
+          2. Tilføj konto → Google<br>
+          3. Log ind → slå Kalendere til<br>
+          Dine Apple-begivenheder vises nu i Google Kalender.
+        </div>
+      </div>
+    </div>
+
+    <div id="cal-content" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <div class="lbl" style="margin-top:0!important">Kommende begivenheder</div>
+        <button onclick="calSignOut()" style="font-size:11px;color:var(--ink3);border:none;background:none;cursor:pointer;font-family:'DM Sans',sans-serif;padding:4px 0">Log ud</button>
+      </div>
+      <div id="cal-events"><div class="empty">Henter begivenheder…</div></div>
+
+      <div class="lbl">Tilføj begivenhed</div>
+      <div class="form-block">
+        <div class="form-body" style="padding:16px">
+          <div class="fl"><label>Titel</label><input id="cal-title" placeholder="fx Møde med Krystian"></div>
+          <div class="fl-row">
+            <div class="fl"><label>Dato</label><input type="date" id="cal-date"></div>
+            <div class="fl"><label>Tidspunkt</label><input type="time" id="cal-time" value="09:00"></div>
+            <div class="fl" style="max-width:80px"><label>Varighed</label><select id="cal-dur"><option value="30">30m</option><option value="60" selected>1t</option><option value="90">1,5t</option><option value="120">2t</option></select></div>
+          </div>
+          <div class="fl"><label>Kalender</label>
+            <select id="cal-which">
+              <option value="primary">Primær (Google)</option>
+            </select>
+          </div>
+          <button class="btn-primary" onclick="addCalEvent()">Tilføj til kalender</button>
+          <div class="form-msg" id="cal-msg"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- shell -->
+
+<!-- NAV (fixed bottom) -->
+<nav class="nav">
+  <button class="nb on" onclick="switchTo('dag')">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    I dag
+  </button>
+  <button class="nb" onclick="switchTo('prio')">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    Fokus
+  </button>
+  <button class="nb" onclick="switchTo('arb')">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+    Arb.seddel
+  </button>
+  <button class="nb" onclick="switchTo('kml')">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    Kørsel
+  </button>
+  <button class="nb" onclick="switchTo('tren')">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+    Træning
+  </button>
+  <button class="nb" onclick="switchTo('kal')">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    Kalender
+  </button>
+</nav>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+const now = new Date();
+const wd = now.getDay(); // 0=sun
+const h = now.getHours();
+const mins = now.getMinutes();
+
+// Header
+const DN=['Søndag','Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag'];
+const MN=['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
+document.getElementById('hdate').textContent = DN[wd]+' · '+now.getDate()+'. '+MN[now.getMonth()]+' '+now.getFullYear();
+const greet = h<5?'God nat':h<11?'God morgen':h<17?'God eftermiddag':'God aften';
+document.getElementById('hgreet').innerHTML = greet+', <em>Lasse</em>';
+
+// Deadline strip — only tue(2) or thu(4)
+const strip = document.getElementById('hstrip');
+if(wd===2||wd===4){
+  const nowM = h*60+mins;
+  const deadM = 19*60+30;
+  const left = deadM-nowM;
+  if(left>0){
+    const ht=Math.floor(left/60),mt=left%60;
+    const ts=ht>0?ht+'t '+mt+'m':mt+'m';
+    const cls=left<60?'ds-hot':left<180?'ds-warn':'ds-ok';
+    strip.innerHTML=`<div class="deadline-strip ${cls}"><span class="ds-dot"></span>Arbejdsseddel om ${ts}</div>`;
+  } else {
+    strip.innerHTML='<div class="deadline-strip ds-hot"><span class="ds-dot"></span>Deadline overskredet!</div>';
+  }
+}
+
+// Fuge card on dag view
+const fc=document.getElementById('fuge-card');
+const ft=document.getElementById('fuge-title');
+const fs=document.getElementById('fuge-sub');
+const ftag=document.getElementById('fuge-tag-txt');
+if(wd===2||wd===4){
+  const nowM=h*60+mins,deadM=19*60+30,left=deadM-nowM;
+  ftag.textContent='Send arbejdsseddel i dag';
+  if(left>0){
+    const ht=Math.floor(left/60),mt=left%60;
+    ft.textContent='Send arbejdsseddel inden '+(ht>0?ht+'t '+mt+'m':mt+'m');
+    fs.textContent='Til es@esfuge.dk · Husk at gøre det inden du tager til træning kl. 19:30';
+  } else {
+    ft.textContent='Deadline overskredet!';
+    fs.textContent='Var kl. 19:30 · Send til es@esfuge.dk nu';
+  }
+}
+
+// Dubai — only show if within 30 days
+// ── TASK SYSTEM ──
+const TASK_KEY='lk_tasks_'+now.toDateString();
+// Clear old days automatically
+Object.keys(localStorage).forEach(k=>{if(k.startsWith('lk_tasks_')&&k!==TASK_KEY)localStorage.removeItem(k)});
+
+const daysLeft=Math.round((new Date('2026-06-22')-now)/86400000);
+const isArbDay=wd===2||wd===4;
+const isTrainDay=wd===2||wd===4;
+
+// Build today's task list
+const TASKS=[
+  isArbDay?{id:'arb',title:'Send arbejdsseddel til Erik',sub:'Inden 19:30 · es@esfuge.dk · Husk inden træning',tag:'Fuge',tagCls:'tag-slate',action:()=>switchTo('arb')}:null,
+  {id:'gijs',title:'Svar Gijsbert van der Woude',sub:'Easterwoods B.V. · Teknisk svar på ældre plantation',tag:'Apical',tagCls:'tag-green',action:null},
+  {id:'domain',title:'Find nyt domænenavn til MatchHub',sub:'MatchHub.dk optaget · ~15 min opgave',tag:'MatchHub',tagCls:'tag-blue',action:null},
+  isTrainDay?{id:'train',title:'OCR træning kl. 19:30',sub:'Husk at sende arbejdsseddel FØR du tager af sted',tag:'Træning',tagCls:'tag-red',action:()=>switchTo('tren')}:null,
+  {id:'kml',title:'Log kørsel for i dag',sub:'Husk adressen fra arbejdet',tag:'Kørsel',tagCls:'tag-slate',action:()=>switchTo('kml')},
+].filter(Boolean);
+
+let doneSet=new Set();
+try{doneSet=new Set(JSON.parse(localStorage.getItem(TASK_KEY)||'[]'))}catch(e){}
+
+function saveDone(){try{localStorage.setItem(TASK_KEY,JSON.stringify([...doneSet]))}catch(e){}}
+
+function renderTasks(){
+  const list=document.getElementById('task-list');
+  const counter=document.getElementById('done-count');
+  list.innerHTML=TASKS.map(t=>{
+    const done=doneSet.has(t.id);
+    return`<div class="task-card${done?' done':''}" onclick="toggleTask('${t.id}',this,${!!t.action})">
+      <div class="tc-check">
+        <svg viewBox="0 0 12 10" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,5 4,8 11,1"/></svg>
+      </div>
+      <div class="tc-body">
+        <div class="task-title">${t.title}</div>
+        <div class="task-sub">${t.sub}</div>
+      </div>
+      <span class="tc-tag ${t.tagCls}">${t.tag}</span>
+    </div>`;
+  }).join('');
+  const n=doneSet.size,total=TASKS.length;
+  counter.style.display=n>0?'block':'none';
+  counter.textContent=n===total?'Alt klaret i dag ✓':n+' af '+total+' gjort';
+}
+
+function toggleTask(id,el,hasAction){
+  if(doneSet.has(id)){
+    doneSet.delete(id);
+    el.classList.remove('done');
+  } else {
+    doneSet.add(id);
+    el.classList.add('done');
+    // navigate after short delay if card has action
+    const task=TASKS.find(t=>t.id===id);
+    if(task&&task.action&&!doneSet.has(id+'_nav')){
+      // don't auto-navigate, just mark done
+    }
+  }
+  saveDone();
+  renderTasks();
+}
+
+renderTasks();
+
+// Dubai — only show if within 30 days
+const dagExtra=document.getElementById('dag-extra');
+if(daysLeft<=30){
+  dagExtra.innerHTML=`<div class="lbl">Snart</div>
+  <div class="card" style="cursor:default">
+    <div class="card-accent" style="background:var(--amber)"></div>
+    <div style="padding-left:6px">
+      <div class="card-tag tag-amber"><span class="tag-dot"></span>Apical · Messe</div>
+      <div class="card-title">Dubai WoodShow</div>
+      <div class="card-sub">Jun 22–24, 2026 · ${daysLeft} dage tilbage</div>
+    </div>
+  </div>`;
+}
+
+// Dato default
+document.getElementById('a-dato').value=now.toISOString().split('T')[0];
+
+// Nav
+function switchTo(tab){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('v-'+tab).classList.add('on');
+  const map={dag:0,prio:1,arb:2,kml:3,tren:4,kal:5};
+  document.querySelectorAll('.nb')[map[tab]].classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(tab==='kal'&&calToken)loadCalEvents();
+}
+
+// Toggle opgave row
+function tog(cb){
+  const row=cb.closest('.op-row');
+  const nm=row.querySelector('.op-name');
+  const inp=row.querySelector('.op-input');
+  inp.disabled=!cb.checked;
+  nm.classList.toggle('active',cb.checked);
+  if(cb.checked)inp.focus();
+}
+
+// Arbejdsseddel
+function gemArb(){
+  const btn=document.getElementById('arb-btn');
+  const msg=document.getElementById('arb-msg');
+  btn.disabled=true;btn.textContent='Gemt ✓';
+  const km=parseFloat(document.getElementById('a-km').value)||0;
+  const addr=document.getElementById('a-adresse').value.trim();
+  let txt='Husk at sende til es@esfuge.dk inden 19:30';
+  if(km&&addr){
+    kd.push({d:now.toLocaleDateString('da-DK'),a:addr,km});
+    saveK();refreshK();
+    txt+=' · '+km+' km logget i kørsel';
+  }
+  msg.textContent=txt;
+  setTimeout(()=>{btn.disabled=false;btn.textContent='Gem arbejdsseddel';},4000);
+}
+
+// Kørsel
+let kd=[];
+try{kd=JSON.parse(localStorage.getItem('lk_kd')||'[]')}catch(e){}
+function saveK(){try{localStorage.setItem('lk_kd',JSON.stringify(kd))}catch(e){}}
+function refreshK(){
+  const tot=kd.reduce((s,e)=>s+e.km,0);
+  document.getElementById('k-tot').textContent=Math.round(tot).toLocaleString('da-DK');
+  document.getElementById('k-fr').textContent=Math.round(tot*3.81).toLocaleString('da-DK');
+  const w=document.getElementById('k-log-wrap');
+  if(!kd.length){w.innerHTML='<div class="empty">Ingen kørsler endnu</div>';return;}
+  w.innerHTML='<div class="log-list">'+kd.slice(-25).reverse().map(e=>`
+    <div class="log-entry">
+      <div class="log-icon"></div>
+      <div class="log-info"><div class="log-addr">${e.a}</div><div class="log-date">${e.d}</div></div>
+      <div class="log-right"><div class="log-km">${e.km} km</div><div class="log-kr">${Math.round(e.km*3.81)} kr</div></div>
+    </div>`).join('')+'</div>';
+}
+refreshK();
+
+function logKm(){
+  const a=document.getElementById('k-addr').value.trim();
+  const km=parseFloat(document.getElementById('k-km').value)||0;
+  if(!a||!km)return;
+  kd.push({d:now.toLocaleDateString('da-DK'),a,km});
+  saveK();refreshK();
+  document.getElementById('k-addr').value='';
+  document.getElementById('k-km').value='';
+}
+
+function exportCsv(){
+  if(!kd.length){alert('Ingen kørsler endnu');return;}
+  const tot=kd.reduce((s,e)=>s+e.km,0);
+  const rows=['\ufeffDato,Adresse,Km,Fradrag (kr)',...kd.map(e=>`${e.d},"${e.a}",${e.km},${Math.round(e.km*3.81)}`),`,,${Math.round(tot)},${Math.round(tot*3.81)}`];
+  const b=new Blob([rows.join('\n')],{type:'text/csv;charset=utf-8'});
+  const u=URL.createObjectURL(b);Object.assign(document.createElement('a'),{href:u,download:'koersel_2026_skat.csv'}).click();
+}
+
+// Træning uge-grid
+const dkn=['Man','Tir','Ons','Tor','Fre','Lør','Søn'];
+const trainIdx=[1,3,4]; // tir,tor,fre (0=man)
+const todayI=wd===0?6:wd-1;
+const mon=new Date(now);mon.setDate(now.getDate()-todayI);
+document.getElementById('wgrid').innerHTML=dkn.map((d,i)=>{
+  const dd=new Date(mon);dd.setDate(mon.getDate()+i);
+  const isTrain=trainIdx.includes(i);
+  const isPast=i<todayI;
+  let cls='wd'+(i===todayI?' today':'')+(isTrain&&isPast?' train-done':isTrain?' train-future':'');
+  return`<div class="${cls}"><div class="wd-name">${d}</div><div class="wd-num">${dd.getDate()}</div><div class="wd-dot"></div></div>`;
+}).join('');
+
+// Today's training card
+const todayTrain=document.getElementById('today-train');
+if(trainIdx.includes(todayI)){
+  const isOCR=todayI===1||todayI===3;
+  todayTrain.innerHTML=`<div class="card" style="cursor:default;border-color:#FCA5A5;background:var(--red-bg)">
+    <div class="card-tag tag-red" style="background:rgba(220,38,38,.12)"><span class="tag-dot"></span>${isOCR?'OCR Træning':'Svømning + kropsvægt'}</div>
+    <div class="card-title">${isOCR?'Kl. 19:30 i aften':'Full body fredag'}</div>
+    <div class="card-sub">${isOCR?'Husk arbejdsseddel TIL ERIK inden du tager af sted':'Aktiv restitution · Krop + svøm'}</div>
+  </div>`;
+} else {
+  todayTrain.innerHTML='<div class="card" style="cursor:default"><div class="card-title" style="color:var(--ink3);font-weight:400">Ingen fast træning i dag</div></div>';
+}
+
+// ── GOOGLE CALENDAR ──
+// INSTRUKTION: Erstat denne streng med dit eget Client ID fra Google Cloud Console
+// Gå til: console.cloud.google.com → Credentials → Create OAuth 2.0 Client ID
+// Application type: Web application → Authorized origins: http://localhost:8080
+const GCAL_CLIENT_ID = 'DIT_CLIENT_ID_HER.apps.googleusercontent.com';
+const GCAL_SCOPE = 'https://www.googleapis.com/auth/calendar';
+
+let calToken = null;
+let gapiReady = false;
+let gisReady = false;
+let tokenClient = null;
+
+// Set default date for new event
+document.getElementById('cal-date').value = now.toISOString().split('T')[0];
+
+function gapiLoaded(){
+  gapi.load('client', async ()=>{
+    await gapi.client.init({
+      apiKey: '', // ikke nødvendigt med implicit flow
+      discoveryDocs:['https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest']
+    });
+    gapiReady = true;
+    maybeRestore();
+  });
+}
+function gisLoaded(){
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: GCAL_CLIENT_ID,
+    scope: GCAL_SCOPE,
+    callback: (resp)=>{
+      if(resp.error){console.error(resp);return;}
+      calToken = resp.access_token;
+      try{localStorage.setItem('lk_cal_tok',calToken)}catch(e){}
+      showCalContent();
+      loadCalEvents();
+    }
+  });
+  gisReady = true;
+  maybeRestore();
+}
+function maybeRestore(){
+  if(!gapiReady||!gisReady)return;
+  const saved = localStorage.getItem('lk_cal_tok');
+  if(saved){calToken=saved;gapi.client.setToken({access_token:saved});showCalContent();loadCalEvents();}
+}
+function showCalContent(){
+  document.getElementById('cal-auth-box').style.display='none';
+  document.getElementById('cal-content').style.display='block';
+}
+function calSignIn(){
+  if(!gisReady){alert('Google SDK ikke klar endnu — prøv igen om et øjeblik');return;}
+  if(GCAL_CLIENT_ID==='DIT_CLIENT_ID_HER.apps.googleusercontent.com'){
+    alert('Du mangler at indsætte dit Google Client ID i filen.\n\nSe vejledningen i README.txt.');return;
+  }
+  tokenClient.requestAccessToken({prompt:calToken?'':'consent'});
+}
+function calSignOut(){
+  if(calToken)google.accounts.oauth2.revoke(calToken);
+  calToken=null;
+  try{localStorage.removeItem('lk_cal_tok')}catch(e){}
+  document.getElementById('cal-auth-box').style.display='block';
+  document.getElementById('cal-content').style.display='none';
+}
+
+const calDays=['søn','man','tir','ons','tor','fre','lør'];
+const calMonths=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
+
+async function loadCalEvents(){
+  if(!calToken||!gapiReady)return;
+  const box=document.getElementById('cal-events');
+  box.innerHTML='<div class="empty">Henter…</div>';
+  try{
+    gapi.client.setToken({access_token:calToken});
+    const end=new Date(now);end.setDate(end.getDate()+14);
+    const resp=await gapi.client.calendar.events.list({
+      calendarId:'primary',
+      timeMin:now.toISOString(),
+      timeMax:end.toISOString(),
+      maxResults:20,singleEvents:true,orderBy:'startTime'
+    });
+    const events=resp.result.items||[];
+    if(!events.length){box.innerHTML='<div class="empty">Ingen begivenheder de næste 14 dage</div>';return;}
+
+    // Group by date
+    const byDate={};
+    events.forEach(e=>{
+      const start=e.start.dateTime||e.start.date;
+      const d=start.substring(0,10);
+      if(!byDate[d])byDate[d]=[];
+      byDate[d].push(e);
+    });
+
+    box.innerHTML=Object.entries(byDate).map(([date,evts])=>{
+      const dt=new Date(date+'T12:00:00');
+      const isToday=date===now.toISOString().split('T')[0];
+      const label=isToday?'I dag':calDays[dt.getDay()]+' '+dt.getDate()+'. '+calMonths[dt.getMonth()];
+      const items=evts.map(e=>{
+        const start=e.start.dateTime;
+        const timeStr=start?new Date(start).toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'}):'Heldagsbegivenhed';
+        // color coding by calendar/title keywords
+        let accent='var(--blue)';
+        const t=(e.summary||'').toLowerCase();
+        if(t.includes('træning')||t.includes('ocr')||t.includes('svøm'))accent='var(--red)';
+        else if(t.includes('apical')||t.includes('gijsbert')||t.includes('teak'))accent='var(--green)';
+        else if(t.includes('match')||t.includes('krystian'))accent='var(--blue)';
+        else if(t.includes('fuge')||t.includes('erik')||t.includes('arbejde'))accent='var(--slate)';
+        return`<div style="display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--border)">
+          <div style="width:3px;border-radius:2px;background:${accent};align-self:stretch;min-height:28px;flex-shrink:0;margin-top:2px"></div>
+          <div style="flex:1">
+            <div style="font-size:14px;font-weight:500;color:var(--ink)">${e.summary||'(Ingen titel)'}</div>
+            <div style="font-size:12px;color:var(--ink3);margin-top:2px">${timeStr}${e.location?' · '+e.location:''}</div>
+          </div>
+        </div>`;
+      }).join('');
+      return`<div style="margin-bottom:12px">
+        <div style="font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:${isToday?'var(--green)':'var(--ink3)'};padding:10px 0 4px">${label}</div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:0 16px;box-shadow:var(--shadow)">${items}</div>
+      </div>`;
+    }).join('');
+
+  } catch(err){
+    if(err.status===401){calToken=null;localStorage.removeItem('lk_cal_tok');calSignOut();}
+    else box.innerHTML='<div class="empty">Kunne ikke hente begivenheder — prøv at genindlæse</div>';
+  }
+}
+
+async function addCalEvent(){
+  if(!calToken){alert('Log ind med Google først');return;}
+  const title=document.getElementById('cal-title').value.trim();
+  const date=document.getElementById('cal-date').value;
+  const time=document.getElementById('cal-time').value;
+  const dur=parseInt(document.getElementById('cal-dur').value);
+  const msg=document.getElementById('cal-msg');
+  if(!title||!date||!time){msg.textContent='Udfyld titel, dato og tidspunkt';return;}
+  const start=new Date(date+'T'+time+':00');
+  const end=new Date(start.getTime()+dur*60000);
+  msg.textContent='Tilføjer…';
+  try{
+    gapi.client.setToken({access_token:calToken});
+    await gapi.client.calendar.events.insert({
+      calendarId:'primary',
+      resource:{
+        summary:title,
+        start:{dateTime:start.toISOString(),timeZone:'Europe/Copenhagen'},
+        end:{dateTime:end.toISOString(),timeZone:'Europe/Copenhagen'}
+      }
+    });
+    msg.textContent='Tilføjet ✓';
+    document.getElementById('cal-title').value='';
+    loadCalEvents();
+    setTimeout(()=>{msg.textContent=''},3000);
+  }catch(e){msg.textContent='Fejl — prøv igen';}
+}`Du er Lasses personlige assistent. Du kender ham godt:
+Selvstændig fugemand 3-4 dage/uge (kører 05:30, hjemme 14:30). Min 3 dage for økonomi. Sender arbejdsseddel til Erik (es@esfuge.dk) tirsdag og torsdag inden 19:30 — VIGTIGT: træner OCR samme dage kl. 19:30 så seddelen skal sendes FØR træning.
+Europæisk salgsagent Apical Reforestadora (FSC-teak Panama, Nuveen). Varmeste lead: Gijsbert van der Woude, Easterwoods B.V., NL.
+Medstifter MatchHub (B2B energi-switching SMV). Demo live Netlify.
+Familie + børn — ingen arbejdstid 15-20.
+Mål: +7-10 kg muskelmasse, sixpack tilbage. 62 kg ~13-14% fedt.
+Prioritering: 1) Apical 2) MatchHub 3) EUDR parkeret.
+Svar på dansk, kort og konkret. Max 4-5 sætninger. Direkte som en god rådgiver.`;
+let busy=false;
+async function ask(q){
+  if(busy)return;
+  const inp=document.getElementById('ai-inp');
+  const question=q||inp.value.trim();
+  if(!question)return;
+  busy=true;
+  const out=document.getElementById('ai-out');
+  out.innerHTML='<div class="dots"><span></span><span></span><span></span></div>';
+  inp.value='';
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:SYS,messages:[{role:'user',content:question}]})});
+    const j=await r.json();
+    out.textContent=j.content?.find(b=>b.type==='text')?.text||'Ingen svar.';
+  }catch(e){out.textContent='Forbindelsesfejl — prøv igen.';}
+  busy=false;
+}
+document.getElementById('ai-inp').addEventListener('keydown'
