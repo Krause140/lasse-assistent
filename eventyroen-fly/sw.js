@@ -1,7 +1,7 @@
 // Eventyrøen service worker (v0.15): the game is installed on the home screen from its own web address and then works
 // without a network. Only used when the page is opened directly (never inside the Claude artifact frame).
-// 58b43ed49dab is stamped by build.mjs from the built files, so a new build replaces the cache.
-const VERSION = '58b43ed49dab';
+// 2d608cb1d2b3 is stamped by build.mjs from the built files, so a new build replaces the cache.
+const VERSION = '2d608cb1d2b3';
 const CACHE = 'eventyrfly-' + VERSION;
 const FILES = ['./', 'index.html', 'game.js', 'voice.json', 'voice.mp3', 'voice-quests.json', 'voice-quests.mp3', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
